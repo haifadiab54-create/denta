@@ -1,0 +1,446 @@
+<!--
+Bilingual Dental Clinic Website (English + Arabic)
+Single-file HTML/CSS/JS.
+- Switch between English and Arabic (RTL) using the language toggle.
+- All UI text is translated and stored in a JavaScript `strings` object.
+- Placeholders for images and video remain; replace with your media.
+- Appointments stored in localStorage (same key works across languages).
+- Save as index.html and open in browser.
+-->
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BrightSmile Clinic — عيادة برايت سمايل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#0b7f7f;--dark:#0f1720;--muted:#6b7280;--card:#ffffff;--glass: rgba(255,255,255,0.06)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;line-height:1.4;color:var(--dark);background:linear-gradient(180deg,#f6fbfb 0%,#ffffff 100%)}
+    [dir="rtl"] html,[dir="rtl"] body{font-family:Tajawal,Inter,system-ui,Segoe UI,Roboto,Arial}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+
+    .container{max-width:1200px;margin:0 auto;padding:28px}
+
+    header{backdrop-filter: blur(6px);background:rgba(255,255,255,0.75);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(12,17,23,0.06)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),#35a89a);color:white;font-weight:700}
+    .nav{display:flex;gap:16px;align-items:center}
+    .nav a{padding:8px 12px;border-radius:8px;font-weight:600}
+    .nav a:hover{background:var(--glass);transform:translateY(-2px);transition:all 220ms}
+    .cta{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700}
+
+    .lang-switch{display:flex;gap:8px;align-items:center}
+    .lang-btn{padding:6px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+    .lang-btn.active{background:var(--accent);color:#fff}
+
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:center;margin:28px 0}
+    .hero-card{background:linear-gradient(180deg,rgba(11,127,127,0.06),rgba(11,127,127,0.02));padding:32px;border-radius:18px}
+    .hero h1{font-size:28px;margin-bottom:12px}
+    .hero p{color:var(--muted);margin-bottom:18px}
+    .primary-actions{display:flex;gap:12px}
+    .btn{padding:12px 16px;border-radius:12px;font-weight:700;border:2px solid transparent;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-outline{background:transparent;border-color:var(--accent);color:var(--accent)}
+
+    .hero-media{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(12,17,23,0.08)}
+    .hero-media .placeholder{height:360px;background:linear-gradient(90deg,#e6f6f6,#f9fbfb);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    .stats{display:flex;gap:12px;margin-top:18px}
+    .stat{background:#fff;padding:12px;border-radius:10px;min-width:120px;text-align:center;box-shadow:0 6px 18px rgba(12,17,23,0.04)}
+    .stat strong{display:block;font-size:18px}
+
+    .section{margin:44px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .service{background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 28px rgba(12,17,23,0.05);transition:transform 220ms}
+    .service:hover{transform:translateY(-8px)}
+    .service h3{margin:8px 0}
+    .service p{color:var(--muted);font-size:14px}
+
+    .team{display:flex;gap:14px;flex-wrap:wrap}
+    .doctor{background:#fff;padding:12px;border-radius:12px;flex:1 1 220px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 18px rgba(12,17,23,0.04)}
+    .avatar{width:86px;height:86px;border-radius:12px;background:linear-gradient(135deg,#f3f3f5,#fff);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    .gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .gallery .thumb{height:160px;background:#f6f8f9;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+    .video-card{border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(12,17,23,0.06)}
+    .video-card video{width:100%;height:100%;display:block}
+
+    .contact{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    form{background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 18px rgba(12,17,23,0.04)}
+    label{display:block;margin-bottom:6px;font-weight:700;font-size:13px}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;margin-bottom:12px}
+    .small{font-size:13px;color:var(--muted)}
+    .appointments{background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(12,17,23,0.03)}
+    .appt-list{max-height:260px;overflow:auto}
+    .appt-item{padding:8px;border-bottom:1px solid #f1f5f7}
+
+    footer{margin-top:36px;padding:24px;border-radius:14px;background:linear-gradient(180deg,#ffffff,#f6fbfb);display:flex;justify-content:space-between;align-items:center}
+
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .contact{grid-template-columns:1fr}
+      .gallery{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:560px){
+      .nav{display:none}
+      header{padding:10px}
+      .hero-media .placeholder{height:240px}
+      .gallery{grid-template-columns:1fr}
+    }
+
+    .fade-up{opacity:0;transform:translateY(10px);transition:all 520ms ease}
+    .reveal{opacity:1;transform:none}
+
+    /* RTL adjustments when dir=rtl */
+    [dir="rtl"] .container{direction:rtl}
+    [dir="rtl"] header{flex-direction:row-reverse}
+    [dir="rtl"] .brand{flex-direction:row-reverse}
+    [dir="rtl"] .nav{gap:12px}
+    [dir="rtl"] .hero{grid-template-columns:460px 1fr}
+    [dir="rtl"] .doctor{flex-direction:row-reverse}
+    [dir="rtl"] .primary-actions{justify-content:flex-end}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">BS</div>
+        <div>
+          <div id="brandName" style="font-weight:800">BrightSmile Clinic</div>
+          <div id="brandTag" style="font-size:12px;color:var(--muted)">Advanced Dental Care</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center">
+        <nav class="nav">
+          <a href="#services" data-i18n="nav.services">Services</a>
+          <a href="#team" data-i18n="nav.team">Team</a>
+          <a href="#gallery" data-i18n="nav.gallery">Gallery</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
+        </nav>
+
+        <div class="lang-switch">
+          <button class="lang-btn" id="btnEn">EN</button>
+          <button class="lang-btn" id="btnAr">ع</button>
+        </div>
+
+        <a class="cta" href="#contact" id="ctaText">Book Visit</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card fade-up">
+        <h1 data-i18n="hero.title">Professional Dental Care for the Whole Family</h1>
+        <p data-i18n="hero.subtitle">State-of-the-art treatments, pain-free procedures, and a friendly team. We make your smile shine.</p>
+        <div class="primary-actions">
+          <button class="btn btn-primary" id="bookNowBtn" data-i18n="btn.book">Book an Appointment</button>
+          <button class="btn btn-outline" id="learnBtn" data-i18n="btn.learn">Learn More</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="num">12K+</span><strong data-i18n="stats.smiles">Smiles Restored</strong></div>
+          <div class="stat"><span class="num">25</span><strong data-i18n="stats.exp">Years Experience</strong></div>
+          <div class="stat"><span class="num">98%</span><strong data-i18n="stats.sat">Patient Satisfaction</strong></div>
+        </div>
+      </div>
+
+      <div class="hero-media fade-up">
+        <div class="placeholder" id="heroImg">Hero Image Placeholder<br><small class="small" data-i18n="placeholders.hero">Replace with clinic photo</small></div>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <h2 data-i18n="services.title">Our Services</h2>
+      <div class="grid">
+        <article class="service fade-up">
+          <h3 data-i18n="services.general.title">General Dentistry</h3>
+          <p data-i18n="services.general.desc">Check-ups, fillings, and preventive care for adults and children.</p>
+        </article>
+        <article class="service fade-up">
+          <h3 data-i18n="services.whitening.title">Teeth Whitening</h3>
+          <p data-i18n="services.whitening.desc">Safe and effective whitening for a brighter smile.</p>
+        </article>
+        <article class="service fade-up">
+          <h3 data-i18n="services.ortho.title">Orthodontics</h3>
+          <p data-i18n="services.ortho.desc">Modern braces and aligners for adults and teens.</p>
+        </article>
+        <article class="service fade-up">
+          <h3 data-i18n="services.implants.title">Implants & Restorations</h3>
+          <p data-i18n="services.implants.desc">High-quality implants and crowns to restore function and aesthetics.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="team" class="section">
+      <h2 data-i18n="team.title">Meet the Team</h2>
+      <div class="team">
+        <div class="doctor fade-up">
+          <div class="avatar">DR</div>
+          <div>
+            <strong data-i18n="team.dr1.name">Dr. Sarah Bloom</strong>
+            <div class="small" data-i18n="team.dr1.role">Chief Dentist - Implants Specialist</div>
+          </div>
+        </div>
+        <div class="doctor fade-up">
+          <div class="avatar">AM</div>
+          <div>
+            <strong data-i18n="team.dr2.name">Dr. Amir Malik</strong>
+            <div class="small" data-i18n="team.dr2.role">Orthodontist</div>
+          </div>
+        </div>
+        <div class="doctor fade-up">
+          <div class="avatar">LF</div>
+          <div>
+            <strong data-i18n="team.dr3.name">Dr. Lina Fox</strong>
+            <div class="small" data-i18n="team.dr3.role">Pediatric Dentistry</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <h2 data-i18n="gallery.title">Gallery</h2>
+      <div class="gallery">
+        <div class="thumb" data-i18n="placeholders.img1">Image 1 Placeholder</div>
+        <div class="thumb" data-i18n="placeholders.img2">Image 2 Placeholder</div>
+        <div class="thumb" data-i18n="placeholders.img3">Image 3 Placeholder</div>
+      </div>
+    </section>
+
+    <section id="video" class="section">
+      <h2 data-i18n="video.title">Clinic Tour</h2>
+      <div class="video-card fade-up">
+        <video controls poster="" preload="metadata">
+          <source src="video-placeholder.mp4" type="video/mp4">
+          <p data-i18n="video.fallback">Your browser does not support the video tag.</p>
+        </video>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2 data-i18n="contact.title">Contact & Appointments</h2>
+      <div class="contact">
+        <form id="appointmentForm">
+          <label for="name" data-i18n="form.name">Full Name</label>
+          <input id="name" name="name" required placeholder="" data-i18n-placeholder="form.placeholder.name">
+
+          <label for="phone" data-i18n="form.phone">Phone</label>
+          <input id="phone" name="phone" required placeholder="" data-i18n-placeholder="form.placeholder.phone">
+
+          <label for="email" data-i18n="form.email">Email</label>
+          <input id="email" name="email" placeholder="" data-i18n-placeholder="form.placeholder.email">
+
+          <label for="service" data-i18n="form.service">Service</label>
+          <select id="service" name="service">
+            <option value="General" data-i18n="services.general.title">General Dentistry</option>
+            <option value="Orthodontics" data-i18n="services.ortho.title">Orthodontics</option>
+            <option value="Implants" data-i18n="services.implants.title">Implants</option>
+            <option value="Whitening" data-i18n="services.whitening.title">Teeth Whitening</option>
+          </select>
+
+          <label for="date" data-i18n="form.date">Preferred Date</label>
+          <input id="date" name="date" type="date">
+
+          <label for="notes" data-i18n="form.notes">Notes</label>
+          <textarea id="notes" name="notes" rows="4" placeholder="" data-i18n-placeholder="form.placeholder.notes"></textarea>
+
+          <div style="display:flex;gap:8px">
+            <button type="submit" class="btn btn-primary" data-i18n="btn.submit">Submit</button>
+            <button type="button" id="clearStorage" class="btn" data-i18n="btn.clear">Clear Appointments</button>
+            <button type="button" id="exportBtn" class="btn" style="margin-left:auto">Export</button>
+          </div>
+          <div id="formMessage" class="small" style="margin-top:10px"></div>
+        </form>
+
+        <aside class="appointments">
+          <h3 data-i18n="appointments.title">Appointments</h3>
+          <div class="appt-list" id="apptList">No appointments yet.</div>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong data-i18n="footer.name">BrightSmile Clinic</strong>
+        <div class="small" data-i18n="footer.address">123 Main St, Suite 4 • Open Mon-Fri</div>
+      </div>
+      <div class="small">© <span id="year"></span> <span data-i18n="footer.copy">BrightSmile. All rights reserved.</span></div>
+    </footer>
+  </div>
+
+  <script>
+    // Translation strings
+    const strings = {
+      en: {
+        nav: {services:'Services',team:'Team',gallery:'Gallery',contact:'Contact'},
+        hero:{title:'Professional Dental Care for the Whole Family', subtitle:'State-of-the-art treatments, pain-free procedures, and a friendly team. We make your smile shine.'},
+        btn:{book:'Book an Appointment',learn:'Learn More',submit:'Submit',clear:'Clear Appointments'},
+        stats:{smiles:'Smiles Restored',exp:'Years Experience',sat:'Patient Satisfaction'},
+        services:{title:'Our Services',general:{title:'General Dentistry',desc:'Check-ups, fillings, and preventive care for adults and children.'},whitening:{title:'Teeth Whitening',desc:'Safe and effective whitening for a brighter smile.'},ortho:{title:'Orthodontics',desc:'Modern braces and aligners for adults and teens.'},implants:{title:'Implants & Restorations',desc:'High-quality implants and crowns to restore function and aesthetics.'}},
+        team:{title:'Meet the Team',dr1:{name:'Dr. Sarah Bloom',role:'Chief Dentist - Implants Specialist'},dr2:{name:'Dr. Amir Malik',role:'Orthodontist'},dr3:{name:'Dr. Lina Fox',role:'Pediatric Dentistry'}},
+        gallery:{title:'Gallery'},
+        video:{title:'Clinic Tour',fallback:'Your browser does not support the video tag.'},
+        contact:{title:'Contact & Appointments'},
+        form:{name:'Full Name',phone:'Phone',email:'Email',service:'Service',date:'Preferred Date',notes:'Notes',placeholder:{name:'Full name',phone:'Phone number',email:'Email (optional)',notes:'Any notes or concerns'}} ,
+        appointments:{title:'Appointments'},
+        footer:{name:'BrightSmile Clinic',address:'123 Main St, Suite 4 • Open Mon-Fri',copy:'BrightSmile. All rights reserved.'},
+        placeholders:{hero:'Replace with clinic photo',img1:'Image 1 Placeholder',img2:'Image 2 Placeholder',img3:'Image 3 Placeholder'}
+      },
+      ar: {
+        nav: {services:'الخدمات',team:'الفريق',gallery:'المعرض',contact:'اتصل بنا'},
+        hero:{title:'رعاية أسنان احترافية لجميع أفراد العائلة', subtitle:'علاجات متطورة، إجراءات خالية من الألم، وفريق ودود. نُعيد الابتسامة إلى وجهك.'},
+        btn:{book:'حجز موعد',learn:'المزيد',submit:'إرسال',clear:'مسح المواعيد'},
+        stats:{smiles:'ابتسامات مُستعادة',exp:'سنوات الخبرة',sat:'رضا المرضى'},
+        services:{title:'خدماتنا',general:{title:'طب الأسنان العام',desc:'فحوصات، حشوات، ورعاية وقائية للكبار والأطفال.'},whitening:{title:'تبييض الأسنان',desc:'تبييض آمن وفعّال لابتسامة أكثر إشراقًا.'},ortho:{title:'تقويم الأسنان',desc:'تقويم حديث والصفائح المتحركة للكبار والمراهقين.'},implants:{title:'الزرعات والترميم',desc:'زرعات وتيجان عالية الجودة لاستعادة الوظيفة والجمال.'}},
+        team:{title:'تعرف على الفريق',dr1:{name:'د. سارة بلوم',role:'طبيبة أسنان رئيسية - تخصص الزرعات'},dr2:{name:'د. أمير مالك',role:'اختصاصي تقويم'},dr3:{name:'د. لينا فوكس',role:'طبيبة أسنان الأطفال'}},
+        gallery:{title:'المعرض'},
+        video:{title:'جولة في العيادة',fallback:'متصفحك لا يدعم عنصر الفيديو.'},
+        contact:{title:'الاتصال والمواعيد'},
+        form:{name:'الاسم الكامل',phone:'الهاتف',email:'البريد الإلكتروني',service:'الخدمة',date:'التاريخ المفضّل',notes:'ملاحظات',placeholder:{name:'الاسم الكامل',phone:'رقم الهاتف',email:'البريد الإلكتروني (اختياري)',notes:'أي ملاحظات أو استفسارات'}} ,
+        appointments:{title:'الحجوزات'},
+        footer:{name:'عيادة برايت سمايل',address:'١٢٣ شارع الرئيسي، جناح ٤ • مفتوح من الإثنين إلى الجمعة',copy:'© برايت سمايل. جميع الحقوق محفوظة.'},
+        placeholders:{hero:'استبدل بصورة العيادة',img1:'مكان الصورة 1',img2:'مكان الصورة 2',img3:'مكان الصورة 3'}
+      }
+    }
+
+    // Utility to translate page
+    function applyLang(lang){
+      const dict = strings[lang]
+      document.documentElement.lang = (lang==='ar')?'ar':'en'
+      document.documentElement.dir = (lang==='ar')?'rtl':'ltr'
+
+      // simple walker for data-i18n attributes
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.getAttribute('data-i18n')
+        const val = getByPath(dict, key)
+        if(val) el.textContent = val
+      })
+      // placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+        const key = el.getAttribute('data-i18n-placeholder')
+        const val = getByPath(dict, key)
+        if(val) el.placeholder = val
+      })
+
+      // set select option texts
+      document.querySelectorAll('option[data-i18n]').forEach(opt=>{
+        const key = opt.getAttribute('data-i18n')
+        const val = getByPath(dict, key)
+        if(val) opt.textContent = val
+      })
+
+      // brand
+      document.getElementById('brandName').textContent = (lang==='ar')?strings.ar.footer.name:strings.en.footer.name
+      document.getElementById('brandTag').textContent = (lang==='ar')?'رعاية أسنان متطورة': 'Advanced Dental Care'
+      document.getElementById('ctaText').textContent = getByPath(dict,'btn.book')
+
+      // placeholders in gallery and hero
+      document.querySelectorAll('[data-i18n]').forEach(()=>{})
+    }
+
+    function getByPath(obj, path){
+      const parts = path.split('.')
+      let cur = obj
+      for(const p of parts){ if(cur && p in cur) cur = cur[p]; else {cur = null; break} }
+      return cur
+    }
+
+    // Language buttons
+    const btnEn = document.getElementById('btnEn')
+    const btnAr = document.getElementById('btnAr')
+    function setActiveBtn(lang){
+      btnEn.classList.toggle('active', lang==='en')
+      btnAr.classList.toggle('active', lang==='ar')
+    }
+
+    // load saved language or default to en
+    const savedLang = localStorage.getItem('bs_lang') || 'en'
+    applyLang(savedLang); setActiveBtn(savedLang)
+
+    btnEn.addEventListener('click', ()=>{ localStorage.setItem('bs_lang','en'); applyLang('en'); setActiveBtn('en') })
+    btnAr.addEventListener('click', ()=>{ localStorage.setItem('bs_lang','ar'); applyLang('ar'); setActiveBtn('ar') })
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('reveal') }) },{threshold:0.12})
+    document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el))
+
+    document.getElementById('year').textContent = new Date().getFullYear()
+
+    document.getElementById('bookNowBtn').addEventListener('click',()=>{ document.getElementById('contact').scrollIntoView({behavior:'smooth'}); document.getElementById('name').focus() })
+
+    // Appointments storage
+    const STORAGE_KEY = 'bs_appointments_v2'
+    function loadAppointments(){ const raw = localStorage.getItem(STORAGE_KEY); try{return raw?JSON.parse(raw):[] }catch(e){return[]} }
+    function saveAppointments(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)) }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+
+    function renderAppointments(){
+      const list = loadAppointments()
+      const container = document.getElementById('apptList')
+      const lang = document.documentElement.lang.startsWith('ar')?'ar':'en'
+      if(!list.length){ container.innerHTML = (lang==='ar')? 'لا توجد حجوزات بعد.' : 'No appointments yet.'; return }
+      container.innerHTML = list.map((a,idx)=>{
+        const datePart = a.date?(' • '+escapeHtml(a.date)) : ''
+        return `
+          <div class="appt-item">
+            <strong>${escapeHtml(a.name)}</strong> — <span class="small">${escapeHtml(a.service)}${datePart}</span>
+            <div class="small">${escapeHtml(a.phone)} ${a.email?('• '+escapeHtml(a.email)):''}</div>
+            <div class="small">${(lang==='ar')?('ملاحظات: '+escapeHtml(a.notes||'—')):('Notes: '+escapeHtml(a.notes||'—'))}</div>
+            <div style="margin-top:6px"><button data-idx="${idx}" class="btn" onclick="deleteAppt(${idx})">${(lang==='ar')?'حذف':'Delete'}</button></div>
+          </div>
+        `
+      }).join('')
+    }
+
+    function deleteAppt(idx){ const list = loadAppointments(); list.splice(idx,1); saveAppointments(list); renderAppointments() }
+    window.deleteAppt = deleteAppt
+
+    document.getElementById('appointmentForm').addEventListener('submit',function(e){
+      e.preventDefault()
+      const data = {
+        name: this.name.value.trim(),
+        phone: this.phone.value.trim(),
+        email: this.email.value.trim(),
+        service: this.service.value,
+        date: this.date.value,
+        notes: this.notes.value.trim(),
+        createdAt: new Date().toISOString()
+      }
+      const lang = document.documentElement.lang.startsWith('ar')?'ar':'en'
+      if(!data.name||!data.phone){ document.getElementById('formMessage').textContent = (lang==='ar')? 'رجاءً أدخل الاسم ورقم الهاتف.' : 'Please fill name and phone.'; return }
+      const list = loadAppointments(); list.unshift(data); saveAppointments(list); renderAppointments(); this.reset(); document.getElementById('formMessage').textContent = (lang==='ar')? 'تم حفظ الموعد محليًا.' : 'Appointment saved locally.'
+      setTimeout(()=>document.getElementById('formMessage').textContent='',3500)
+    })
+
+    document.getElementById('clearStorage').addEventListener('click',()=>{
+      const lang = document.documentElement.lang.startsWith('ar')?'ar':'en'
+      if(confirm( lang==='ar'? 'هل تريد مسح جميع الحجوزات المحفوظة؟' : 'Clear all local appointments?')){ localStorage.removeItem(STORAGE_KEY); renderAppointments() }
+    })
+
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const data = loadAppointments(); const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'appointments.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
+    })
+
+    document.getElementById('btnEn').addEventListener('click', ()=>{ applyLang('en'); setActiveBtn('en'); renderAppointments() })
+    document.getElementById('btnAr').addEventListener('click', ()=>{ applyLang('ar'); setActiveBtn('ar'); renderAppointments() })
+
+    // initial setup for option texts and placeholders (applyLang already called on load)
+    // ensure placeholders in inputs are set
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+      const key = el.getAttribute('data-i18n-placeholder'); const val = getByPath(strings[savedLang], key); if(val) el.placeholder = val
+    })
+
+    renderAppointments()
+
+  </script>
+</body>
+</html>

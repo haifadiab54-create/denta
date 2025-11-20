@@ -1,0 +1,384 @@
+<!--
+Full single-file website for a dental clinic (HTML/CSS/JS).
+This file contains:
+- Responsive professional layout (header, hero, services, doctors, gallery, video section, contact, footer)
+- Placeholders for images and videos (replace src with your files)
+- Interactive contact/appointment form that stores submissions in localStorage (all data storage implemented in JavaScript)
+- Smooth animations using CSS and small JS enhancements
+- All class and id names are in English (no Arabic words in code)
+
+How to use:
+1. Save this file as `index.html`.
+2. Open it in a browser. Replace placeholder images and video sources with your actual media.
+3. To view submitted appointments, open the "Appointments" panel in the Contact section.
+
+You can request later:
+- Arabic text for UI labels (I kept text in English by default to follow the user's preference to avoid Arabic inside code).
+- Integration with a backend (Node, PHP, Firebase) if you want server-side storage.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BrightSmile Dental Clinic</title>
+  <style>
+    /* Reset and base */
+    :root{--accent:#0b7f7f;--dark:#0f1720;--muted:#6b7280;--card:#ffffff;--glass: rgba(255,255,255,0.06)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;line-height:1.4;color:var(--dark);background:linear-gradient(180deg,#f6fbfb 0%,#ffffff 100%)}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+
+    /* Container */
+    .container{max-width:1200px;margin:0 auto;padding:28px}
+
+    /* Header */
+    header{backdrop-filter: blur(6px);background:rgba(255,255,255,0.7);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(12,17,23,0.06)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),#35a89a);color:white;font-weight:700}
+    .nav{display:flex;gap:16px;align-items:center}
+    .nav a{padding:8px 12px;border-radius:8px;font-weight:600}
+    .nav a:hover{background:var(--glass);transform:translateY(-2px);transition:all 220ms}
+    .cta{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:center;margin:28px 0}
+    .hero-card{background:linear-gradient(180deg,rgba(11,127,127,0.06),rgba(11,127,127,0.02));padding:32px;border-radius:18px}
+    .hero h1{font-size:28px;margin-bottom:12px}
+    .hero p{color:var(--muted);margin-bottom:18px}
+    .primary-actions{display:flex;gap:12px}
+    .btn{padding:12px 16px;border-radius:12px;font-weight:700;border:2px solid transparent;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-outline{background:transparent;border-color:var(--accent);color:var(--accent)}
+
+    .hero-media{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(12,17,23,0.08)}
+    .hero-media .placeholder{height:360px;background:linear-gradient(90deg,#e6f6f6,#f9fbfb);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+    /* Stats */
+    .stats{display:flex;gap:12px;margin-top:18px}
+    .stat{background:#fff;padding:12px;border-radius:10px;min-width:120px;text-align:center;box-shadow:0 6px 18px rgba(12,17,23,0.04)}
+    .stat strong{display:block;font-size:18px}
+
+    /* Services */
+    .section{margin:44px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .service{background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 28px rgba(12,17,23,0.05);transition:transform 220ms}
+    .service:hover{transform:translateY(-8px)}
+    .service h3{margin:8px 0}
+    .service p{color:var(--muted);font-size:14px}
+
+    /* Team */
+    .team{display:flex;gap:14px;flex-wrap:wrap}
+    .doctor{background:#fff;padding:12px;border-radius:12px;flex:1 1 220px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 18px rgba(12,17,23,0.04)}
+    .avatar{width:86px;height:86px;border-radius:12px;background:linear-gradient(135deg,#f3f3f5,#fff);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* Gallery */
+    .gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .gallery .thumb{height:160px;background:#f6f8f9;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+    /* Video */
+    .video-card{border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(12,17,23,0.06)}
+    .video-card video{width:100%;height:100%;display:block}
+
+    /* Contact & Form */
+    .contact{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    form{background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 18px rgba(12,17,23,0.04)}
+    label{display:block;margin-bottom:6px;font-weight:700;font-size:13px}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;margin-bottom:12px}
+    .small{font-size:13px;color:var(--muted)}
+    .appointments{background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(12,17,23,0.03)}
+    .appt-list{max-height:260px;overflow:auto}
+    .appt-item{padding:8px;border-bottom:1px solid #f1f5f7}
+
+    /* Footer */
+    footer{margin-top:36px;padding:24px;border-radius:14px;background:linear-gradient(180deg,#ffffff,#f6fbfb);display:flex;justify-content:space-between;align-items:center}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .contact{grid-template-columns:1fr}
+      .gallery{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:560px){
+      .nav{display:none}
+      header{padding:10px}
+      .hero-media .placeholder{height:240px}
+      .gallery{grid-template-columns:1fr}
+    }
+
+    /* micro animations */
+    .fade-up{opacity:0;transform:translateY(10px);transition:all 520ms ease}
+    .reveal{opacity:1;transform:none}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">BS</div>
+        <div>
+          <div style="font-weight:800">BrightSmile Clinic</div>
+          <div style="font-size:12px;color:var(--muted)">Advanced Dental Care</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#services">Services</a>
+        <a href="#team">Team</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#contact">Contact</a>
+        <a class="cta" href="#contact">Book Visit</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card fade-up">
+        <h1>Professional Dental Care for the Whole Family</h1>
+        <p>State-of-the-art treatments, pain-free procedures, and a friendly team. We make your smile shine.</p>
+        <div class="primary-actions">
+          <button class="btn btn-primary" id="bookNowBtn">Book an Appointment</button>
+          <button class="btn btn-outline" id="learnBtn">Learn More</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="num">12K+</span><strong>Smiles Restored</strong></div>
+          <div class="stat"><span class="num">25</span><strong>Years Experience</strong></div>
+          <div class="stat"><span class="num">98%</span><strong>Patient Satisfaction</strong></div>
+        </div>
+      </div>
+
+      <div class="hero-media fade-up">
+        <!-- Replace the placeholder img with your hero image -->
+        <div class="placeholder">Hero Image Placeholder<br><small class="small">Replace with clinic photo</small></div>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <h2>Our Services</h2>
+      <div class="grid">
+        <article class="service fade-up">
+          <h3>General Dentistry</h3>
+          <p>Check-ups, fillings, and preventive care for adults and children.</p>
+        </article>
+        <article class="service fade-up">
+          <h3>Teeth Whitening</h3>
+          <p>Safe and effective whitening for a brighter smile.</p>
+        </article>
+        <article class="service fade-up">
+          <h3>Orthodontics</h3>
+          <p>Modern braces and aligners for adults and teens.</p>
+        </article>
+        <article class="service fade-up">
+          <h3>Implants & Restorations</h3>
+          <p>High-quality implants and crowns to restore function and aesthetics.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="team" class="section">
+      <h2>Meet the Team</h2>
+      <div class="team">
+        <div class="doctor fade-up">
+          <div class="avatar">DR</div>
+          <div>
+            <strong>Dr. Sarah Bloom</strong>
+            <div class="small">Chief Dentist - Implants Specialist</div>
+          </div>
+        </div>
+        <div class="doctor fade-up">
+          <div class="avatar">AM</div>
+          <div>
+            <strong>Dr. Amir Malik</strong>
+            <div class="small">Orthodontist</div>
+          </div>
+        </div>
+        <div class="doctor fade-up">
+          <div class="avatar">LF</div>
+          <div>
+            <strong>Dr. Lina Fox</strong>
+            <div class="small">Pediatric Dentistry</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <h2>Gallery</h2>
+      <div class="gallery">
+        <div class="thumb">Image 1 Placeholder</div>
+        <div class="thumb">Image 2 Placeholder</div>
+        <div class="thumb">Image 3 Placeholder</div>
+      </div>
+    </section>
+
+    <section id="video" class="section">
+      <h2>Clinic Tour</h2>
+      <div class="video-card fade-up">
+        <!-- Replace src with your mp4 or webm file -->
+        <video controls poster="" preload="metadata">
+          <source src="video-placeholder.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>Contact & Appointments</h2>
+      <div class="contact">
+        <form id="appointmentForm">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" required placeholder="Full name">
+
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" required placeholder="Phone number">
+
+          <label for="email">Email</label>
+          <input id="email" name="email" placeholder="Email (optional)">
+
+          <label for="service">Service</label>
+          <select id="service" name="service">
+            <option>General Dentistry</option>
+            <option>Orthodontics</option>
+            <option>Implants</option>
+            <option>Teeth Whitening</option>
+          </select>
+
+          <label for="date">Preferred Date</label>
+          <input id="date" name="date" type="date">
+
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="4" placeholder="Any notes or concerns"></textarea>
+
+          <div style="display:flex;gap:8px">
+            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="button" id="clearStorage" class="btn">Clear Appointments</button>
+          </div>
+          <div id="formMessage" class="small" style="margin-top:10px"></div>
+        </form>
+
+        <aside class="appointments">
+          <h3>Appointments</h3>
+          <div class="appt-list" id="apptList">No appointments yet.</div>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>BrightSmile Clinic</strong>
+        <div class="small">123 Main St, Suite 4 • Open Mon-Fri</div>
+      </div>
+      <div class="small">© <span id="year"></span> BrightSmile. All rights reserved.</div>
+    </footer>
+  </div>
+
+  <script>
+    // Basic reveal on scroll for elements with .fade-up
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add('reveal')
+      })
+    },{threshold:0.12})
+    document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el))
+
+    // Set year in footer
+    document.getElementById('year').textContent = new Date().getFullYear()
+
+    // Book button scroll
+    document.getElementById('bookNowBtn').addEventListener('click',()=>{
+      document.getElementById('contact').scrollIntoView({behavior:'smooth'})
+      document.getElementById('name').focus()
+    })
+
+    // Appointment storage entirely in JavaScript using localStorage
+    const STORAGE_KEY = 'bs_appointments_v1'
+    function loadAppointments(){
+      const raw = localStorage.getItem(STORAGE_KEY)
+      try{return raw?JSON.parse(raw):[] }catch(e){return[]}
+    }
+    function saveAppointments(list){
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(list))
+    }
+    function renderAppointments(){
+      const list = loadAppointments()
+      const container = document.getElementById('apptList')
+      if(!list.length){container.innerHTML='No appointments yet.';return}
+      container.innerHTML = list.map((a,idx)=>{
+        return `
+          <div class="appt-item">
+            <strong>${escapeHtml(a.name)}</strong> — <span class="small">${escapeHtml(a.service)} ${a.date?('• '+escapeHtml(a.date)):''}</span>
+            <div class="small">${escapeHtml(a.phone)} ${a.email?('• '+escapeHtml(a.email)):''}</div>
+            <div class="small">Notes: ${escapeHtml(a.notes||'—')}</div>
+            <div style="margin-top:6px"><button data-idx="${idx}" class="btn" onclick="deleteAppt(${idx})">Delete</button></div>
+          </div>
+        `
+      }).join('')
+    }
+
+    function escapeHtml(s){
+      if(!s) return ''
+      return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    }
+
+    function deleteAppt(idx){
+      const list = loadAppointments()
+      list.splice(idx,1)
+      saveAppointments(list)
+      renderAppointments()
+    }
+
+    document.getElementById('appointmentForm').addEventListener('submit',function(e){
+      e.preventDefault()
+      const data = {
+        name: this.name.value.trim(),
+        phone: this.phone.value.trim(),
+        email: this.email.value.trim(),
+        service: this.service.value,
+        date: this.date.value,
+        notes: this.notes.value.trim(),
+        createdAt: new Date().toISOString()
+      }
+      if(!data.name||!data.phone){
+        showMsg('Please fill name and phone.');return
+      }
+      const list = loadAppointments()
+      list.unshift(data)
+      saveAppointments(list)
+      renderAppointments()
+      this.reset()
+      showMsg('Appointment saved locally. You can export or sync to server later.')
+    })
+
+    document.getElementById('clearStorage').addEventListener('click',()=>{
+      if(confirm('Clear all local appointments?')){
+        localStorage.removeItem(STORAGE_KEY)
+        renderAppointments()
+      }
+    })
+
+    function showMsg(txt){
+      const el = document.getElementById('formMessage')
+      el.textContent = txt
+      setTimeout(()=>el.textContent='',3500)
+    }
+
+    // initial render
+    renderAppointments()
+
+    // Optional: export appointments as JSON file
+    function exportAppointments(){
+      const data = loadAppointments()
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = 'appointments.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
+    }
+
+    // Make deleteAppt available on window for inline onclick
+    window.deleteAppt = deleteAppt
+    window.exportAppointments = exportAppointments
+
+  </script>
+</body>
+</html>
